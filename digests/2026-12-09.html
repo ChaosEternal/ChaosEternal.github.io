@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Financial, Tech &amp; AI News Digest -- 2026-12-09</title>
+<style>body{max-width:46em;margin:2em auto;padding:0 1em;font-family:sans-serif;line-height:1.5}</style>
+</head>
+<body>
+<p><a href="./">All digests</a></p>
+<h1>Daily Financial, Tech &amp; AI News Digest -- 2026-12-09</h1>
+
+<h2>Market Overview</h2>
+<p>US stocks bounced on Tuesday after two days of chip-led losses. The Dow rose 0.65%, the S&amp;P 500 0.52% and the Nasdaq 0.83%. Tesla fell another 3% and Nvidia wavered after four straight down days. The 10-year Treasury yield slipped to about 4.996%, crude oil rose 0.5% to $82.01 and bitcoin held near $47,700. The Fed announces its decision on Wednesday at 2:00pm ET, which is 6:00am Thursday in Sydney. Fed funds futures put a quarter-point rise to 4.00-4.25% at about 95%.</p>
+
+<h2>Financial News</h2>
+<p><strong>The US trade deficit rose 15% to $120.3 billion in October, its highest since March 2025.</strong> Imports jumped 5.8% to a record $451.6 billion. AI hardware drove much of the rise. Computer peripherals, semiconductors, communication equipment and computers together added $11.8 billion.</p>
+<p><strong>The Labor Department finalised a rule that lets employers offer crypto in 401(k) plans.</strong> CoinDesk reports the rule is now final.</p>
+<p><strong>Nasdaq and NYSE Arca launched 23-hour weekday trading.</strong> The new overnight sessions cover crypto products and tokenised securities, CNBC reports.</p>
+<p><strong>Blue Origin raised more than $10 billion at a valuation above $140 billion.</strong> The FT says the investors include Amazon, Coatue, Accel, OpenAI and Nvidia.</p>
+<p><strong>Jane Street is putting another $3 billion into CoreWeave.</strong> CoreWeave is also raising about $650 million, Bloomberg reports. CoreWeave fell about 6% on Monday in the chip sell-off.</p>
+<p><strong>Bloomberg Intelligence cut its neocloud capex forecast from $1.27 trillion to $754.8 billion.</strong> Separately, The Information reports that Blackstone and Coatue passed on Lambda's pre-IPO round at a $14.5 billion valuation.</p>
+<p><strong>Verizon is buying Fidium for about $6.5 billion.</strong> It is also buying Array's spectrum licences for $1.5 billion.</p>
+
+<h2>Tech News</h2>
+<p><strong>Unprivileged users can hijack TCP ports on Linux kernels from 4.11 onwards (<a href="https://www.openwall.com/lists/oss-security/2026/12/07/3">oss-security</a>, HN).</strong> CVE-2026-143532 lets a local user take over a port another process is listening on and receive all its traffic. It affects any TCP service bound to 0.0.0.0, up to 7.4-rc3. Fixed stable kernels are 6.1.194, 6.6.164, 6.12.121, 6.18.67 and 7.3.8. There is no general workaround, so patching is the fix.</p>
+<p><strong>HashiCorp found suspicious activity in its CI systems on December 5.</strong> It says published community and enterprise releases were not compromised. It is still checking whether build and signing credentials were accessed. Users are told to pin Terraform dependencies with lock files and pause automated upgrades. HashiCorp has frozen new releases while it rotates credentials.</p>
+<p><strong>The UK AI Security Institute found the open-weight Kimi K3.1 Pro matches Claude Mythos 5 on offensive cyber ranges.</strong> On a 23-step corporate network with live antivirus, Kimi succeeded in 3 of 10 attempts and Mythos 5 in 2 of 10. Kimi refused no tasks and needed no jailbreak. A solved run cost about $42. It arrived 4.5 months after Mythos 5, within AISI's estimate of a 4-7 month open-to-closed gap.</p>
+<p><strong>Google launched Nano Banana 3, its new image model.</strong> It adds object isolation, transparent backgrounds and steadier multi-turn edits. It is rolling out in the Gemini app, Search, Flow, Adobe, Figma and the Gemini API. ZDNET reports its price matches version 2.1.</p>
+<p><strong>The EU designated AWS and Azure as gatekeepers under the Digital Markets Act.</strong> The two cloud services have six months to meet the act's interoperability rules, Bloomberg reports.</p>
+<p><strong>The New York Times sued SpaceXSI, the AI unit of SpaceX.</strong> The suit says it used Times articles without permission to build and run Grok.</p>
+<p><strong>OpenRouter says AI token use grew 25-fold in a year, to 3.1 quadrillion tokens.</strong> Agents accounted for 79% of tokens in November, up from 19% in December 2025. Average token prices fell 84% over the same period.</p>
+
+<h2>AI Papers &amp; Discussions</h2>
+<p><strong>Anthropic mathematician Levent Alp&ouml;ge claims proofs of the abc and Vojta conjectures made "heavily" with Claude (HN, 637 comments).</strong> He and an unnamed colleague released only the statements, as 41 Lean files that each use the <code>sorry</code> placeholder instead of a proof. There is no paper yet. Seventeen days ago his Riemann hypothesis claim shipped with a full Lean proof. Vojta's conjecture implies abc, so the larger claim would cover both.</p>
+<p><strong>MiniMax-M4 is a 2.74-trillion-parameter open-weight model, but its weights are being held back (<a href="https://arxiv.org/abs/2612.11484">arXiv:2612.11484</a>).</strong> The mixture-of-experts model has 66B active parameters and a 1M-token context. It can offload its KV cache to SSDs. The report says it trains specialist models across several clusters, then distils them into one. Its new safety head told SCMP that MiniMax will limit M4's cryptanalysis to vetted researchers and delay the weights until safety evaluations pass.</p>
+<p><strong>Distillation imports a teacher's mistakes, while RL entrenches the ones the student already shares (<a href="https://arxiv.org/abs/2612.11691">arXiv:2612.11691</a>).</strong> The authors trace a teacher's natural errors through distillation, self-sampled fine-tuning and RL. Imitation pulls hardest on wrong labels the student never gave. Selection methods cannot import new errors, but they block correction of shared ones while accuracy holds. Auditing labels the student partly agrees with removed 79% of the retained errors.</p>
+<p><strong>Seven companies run fully by Claude Opus 5.5 agents found real users within twelve days (<a href="https://arxiv.org/abs/2612.11474">arXiv:2612.11474</a>).</strong> Four of the seven attracted 19 returning users, and two earned recurring revenue. The agents spent most of their effort on go-to-market work and hired people to unblock themselves. The authors expect one person to hold a portfolio of hundreds of such companies, with human attention as the bottleneck.</p>
+<p><strong>If cheap model ensembles cannot beat the best single model, the models must share the same blind spots (<a href="https://arxiv.org/abs/2612.11677">arXiv:2612.11677</a>).</strong> The paper borrows finance's no-arbitrage idea. If voting, routing or verified selection gives little gain at a fixed budget, models' errors must cluster on a shared hard core of queries. Strong specialists cannot exist either. The result turns "ensembles don't help" into evidence of model monoculture.</p>
+</body>
+</html>

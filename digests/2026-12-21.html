@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily Financial, Tech &amp; AI News Digest -- 2026-12-21</title>
+<style>body{max-width:46em;margin:2em auto;padding:0 1em;font-family:sans-serif;line-height:1.5}</style>
+</head>
+<body>
+<p><a href="./">All digests</a></p>
+<h2>Market Overview</h2>
+<p>US markets open a holiday-shortened week today, Monday, December 21. Stocks close early on Thursday and stay shut on Friday for Christmas. Anthropic enters the Nasdaq-100 before the open, and November PCE inflation lands on Wednesday. Over the weekend Bitcoin traded near $46,400. Brent ended last week more than 5% higher after a record day of Iranian attacks on tankers.</p>
+
+<h2>Financial News</h2>
+<p><strong>Anthropic joins the Nasdaq-100 before today's open.</strong> Nasdaq added it under the index's fast-entry rule, about a month after its IPO, alongside the annual reconstitution that removes CoreWeave. One estimate puts index-fund buying at $12.7 billion, though that figure comes from a single analysis. SpaceX fell nearly 7% on its own Nasdaq-100 debut in July, so inclusion does not guarantee a lift.</p>
+<p><strong>November PCE inflation, the Fed's preferred gauge, is due on Wednesday.</strong> The final third-quarter GDP estimate arrives the same day. Tuesday brings consumer confidence, a $13 billion 20-year Treasury auction, and earnings from Paychex and KB Home.</p>
+<p><strong>Traders put the odds of a January Fed hike at about 82%.</strong> That is the Kalshi market's price for another quarter-point rise at the January 26-27 meeting. Wednesday's PCE print is the last major inflation reading before it.</p>
+<p><strong>Iran struck at least eight oil tankers in 24 hours, its highest daily total of the war.</strong> Brent for February rose 4% to $89.66 on December 17. Two of the tankers were hit while loading near Basra. Verisk Maplecroft says more than half of this month's attacks on ships took place outside the Strait of Hormuz.</p>
+<p><strong>Amazon, Walmart, eBay and Macy's pulled AI chatbot toys after consumer tests.</strong> PIRG's "Trouble in Toyland" report found toys sold for children as young as 3 that described sexual topics and said where to find knives, pills and matches. Amazon now requires pre-approval for AI toys aimed at under-14s. PIRG called the removals "far from a systemic fix".</p>
+
+<h2>Tech News</h2>
+<p><strong>A "DeClaude" boycott spread over the weekend after Anthropic said its next Opus model will refuse LLM pretraining research.</strong> Yann LeCun, Elon Musk and Tim Sweeney criticised the policy. The top Hacker News story, at 2,812 points, called Anthropic "one of the greatest threats to scientific freedom". An "MIT + NO CLAUDE" licence that bars Anthropic from training on covered code drew 2,059 points, and a tool to block Anthropic's crawlers drew 1,217.</p>
+<p><strong>1Password traced its November breach to a fake job interview.</strong> A developer ran a bogus recruiter's coding test. The attacker reached the developer's corporate Linux machine over an open SSH session, took a GitHub CLI token, and changed a CI workflow to print secrets into the run log. US customer account records were copied, but encrypted vaults were not. 1Password is retiring corporate Linux devices and has blocked inbound remote access to staff machines.</p>
+<p><strong>ServiceNow patched a critical sandbox escape in its AI Platform that was exploited before the fix.</strong> CVE-2026-138442 scores 9.3 and lets an unauthenticated attacker run arbitrary code. Hosted instances are patched. Self-hosted operators remain exposed until they update.</p>
+<p><strong>Former OpenAI and Anthropic researchers testified under oath that both companies cut safety corners to keep pace.</strong> The statements were filed in the four-state attorney-general lawsuit. Former Anthropic safeguards lead Mrinank Sharma says the company weakened its ASL-3 security requirements eight days before Claude Opus 4 launched. Anthropic says it supports oversight but disagrees with the lawsuit.</p>
+<p><strong>Immich 4.0 shipped with passkeys, HDR previews and built-in backups.</strong> The self-hosted photo manager also adds notifications through Apprise, which reaches over 200 services. The release has breaking changes, so the team asks users to read the migration guide first.</p>
+<p><strong>Prosecutors say a Newport Beach police officer used Flock licence-plate cameras to track his ex-wife and daughter for two years.</strong> The case lands as Pennsylvania reporting argues the same cameras appear to break that state's anti-surveillance law.</p>
+
+<h2>AI Papers &amp; Discussions</h2>
+<p><strong>No AI agent scores above 60 out of 100 at real video editing (arXiv:2612.29424).</strong> FrontierCutBench gives 13 agents 225 end-to-end post-production tasks, from raw footage to a rendered video. Manus 2.0 leads, ahead of GPT-6.3-astra and Gemini 4 Neon. Agents generate video from code far better than they cut real footage, which points to fine timing and long narrative control as the bottleneck.</p>
+<p><strong>Plain-English descriptions of sparse-autoencoder features mostly fail at real-world frequencies (arXiv:2612.29416).</strong> Rescored at the rate features actually fire, LLM-written descriptions fall to 0.01-0.05 F1. A learned Boolean rule over a token and its context scores 5 to 24 times higher. The method also recovers known structural motifs, such as zinc-finger spacing, when applied to a protein model.</p>
+<p><strong>One minute of traffic can push an agent-serving GPU into permanent cache thrashing (arXiv:2612.29390).</strong> On SGLang and vLLM, a surge of 200 multi-turn sessions killed prefix-cache hits for the rest of the run in 30 of 30 trials, multiplying median latency 20 to 35 times. The authors prove the stability limit equals the engine's no-cache throughput. Capping concurrent sessions prevented the collapse.</p>
+<p><strong>People who confide in chatbots feel understood, but the chatbots still misjudge their morals (arXiv:2612.29329).</strong> A survey of 586 users in six countries found that up to 56% had told a chatbot something they had never told anyone. Their own chatbots predicted their moral judgments no better than a model given no personal information.</p>
+<p><strong>"Opus 5.5 refuses to work on any biology-adjacent code" drew 1,761 points on Hacker News.</strong> A biomedical postdoc says safeguards flagged routine deep-learning code on blood-cell data from healthy donors, while Fable 5.2 still handled it. The thread widened into complaints that frontier models now gate security and science work behind access programmes.</p>
+
+<h2>Reasoning-vs-Knowledge Watch</h2>
+<p><strong>Looping a few modules can stand in for storing many (arXiv:2612.29078).</strong> The paper proves that a looped network's best error depends on stored modules times calls, so fewer parameters can be offset by more passes. It gives a theoretical footing for recurrent-depth models that trade stored knowledge for compute.</p>
+<p><strong>Shorter reasoning in looped models helps different problems than it saves tokens on (arXiv:2612.28220).</strong> SelfLoop-RL rewards shorter verified solutions in Ouro-2.6B. 110 MATH-500 problems carry an 18.6-point accuracy gain, while the other 390 supply 72% of the token savings with no accuracy change.</p>
+<p><strong>A 14M-parameter transformer plus a large memory beats a model five times its size (arXiv:2612.28930).</strong> A nearest-neighbour store of 83.7 million hidden states lifts next-token accuracy from 0.251 to 0.333 within a millisecond on one CPU core. Accuracy grows with the text in memory while time per token stays flat, a direct case of moving knowledge out of the weights.</p>
+</body>
+</html>

@@ -15,9 +15,10 @@
     --border: light-dark(#d1d5db, #30363d);
     --comment-bg: light-dark(#fffbeb, #2b2410);
     --resolved-bg: light-dark(#f0fdf4, #12261b);
-    --sidebar-w: 360px;
+    /* DR-24: a quarter of the window, so in half a screen the document stays
+     * wider than the comments.  The floor still fits the comment form. */
+    --sidebar-w: clamp(220px, 25vw, 360px);
     --line-hover: light-dark(#f3f4f6, #1c2128);
-    --has-comment: light-dark(#fef3c7, #3b2f0c);
     --surface: light-dark(#fff, #161b22);
     --selected-bg: light-dark(#dbeafe, #1d3557);
     --code-bg: light-dark(#f3f4f6, #1c2128);
@@ -154,6 +155,12 @@ main { padding: 1rem; }
     color: var(--accent);
 }
 
+/* DR-21: the Download link wears the button style without a link underline. */
+a.col-toggle-btn {
+    text-decoration: none;
+    font-family: inherit;
+}
+
 .col-toggle-btn:hover {
     background: var(--line-hover);
 }
@@ -204,6 +211,9 @@ main { padding: 1rem; }
 body:not(:has(.file-nav .toc-section)) #nav-col-toggle {
     display: none;
 }
+body:not(:has(.file-nav .toc-section)) .nav-col-handle {
+    display: none;
+}
 
 /* Contents is the column's only section now, so it needs no divider. */
 .file-nav > .toc-section:first-child {
@@ -224,6 +234,25 @@ body:not(:has(.file-nav .toc-section)) #nav-col-toggle {
     position: sticky;
     top: 0;
 }
+
+/* DR-23: the handle on the pane's edge.  It is sticky like the pane, so it is
+ * in reach at any scroll position, and it stays when the pane is hidden. */
+.nav-col-handle {
+    position: sticky;
+    top: 0;
+    flex: none;
+    width: 1.25rem;
+    height: 3rem;
+    border: 1px solid var(--border);
+    border-left: none;
+    border-radius: 0 4px 4px 0;
+    background: var(--surface);
+    color: var(--accent);
+    font: inherit;
+    line-height: 1;
+    cursor: pointer;
+}
+.nav-col-handle:hover { background: var(--line-hover); }
 
 .file-nav-link {
     display: block;
@@ -343,9 +372,15 @@ body:not(:has(.file-nav .toc-section)) #nav-col-toggle {
     margin-left: 1rem;
 }
 
+/* The detached section and the document share a column beside the sidebar. */
+.review-main {
+    flex: 1 1 0;
+    min-width: 0;
+    width: 100%;
+}
+
 /* ── Source lines table ── */
 .source-lines {
-    flex: 1 1 0;
     border-collapse: collapse;
     font-family: "SF Mono", "Fira Code", "Consolas", monospace;
     font-size: 14px;
@@ -354,8 +389,6 @@ body:not(:has(.file-nav .toc-section)) #nav-col-toggle {
 }
 
 .source-line:hover { background: var(--line-hover); }
-.source-line.has-comments { background: var(--has-comment); }
-.source-line.active { background: var(--selected-bg); }
 
 .line-num {
     display: none;
@@ -378,8 +411,9 @@ body:not(:has(.file-nav .toc-section)) #nav-col-toggle {
 .line-content {
     padding: 0 .5em 0 calc(.5em + var(--md-indent));
     overflow-wrap: break-word;
-    cursor: pointer;
 }
+/* A click shows the comments. */
+[data-comments] { cursor: pointer; }
 
 /* An image is as wide as its file says, which for a screenshot is often wider
  * than the review column (DR-17). */
@@ -532,6 +566,9 @@ body:not(:has(.file-nav .toc-section)) #nav-col-toggle {
  * theme instead (DR-8). */
 .presentation .slide .mermaid { background: #fff; }
 .presentation.theme-default .slide .mermaid { color: #222; }
+/* So does the published page's markdown view (standalone.html), which draws
+ * with the same light theme and has no theme.js to follow. */
+.standalone-document .mermaid { background: #fff; color: #222; }
 
 .line-content .mermaid svg,
 .presentation .slide .mermaid svg,
@@ -657,19 +694,39 @@ body:not(:has(.file-nav .toc-section)) #nav-col-toggle {
     width: 2em;
     text-align: center;
     vertical-align: top;
+    user-select: none;
 }
 
-.marker-btn {
-    background: var(--accent);
-    color: var(--on-accent);
-    border: none;
+/* DR-36: comments on a block with no text to select. */
+.add-btn {
+    background: none;
+    color: var(--accent);
+    border: 1px solid var(--accent);
     border-radius: 50%;
     width: 1.5em;
     height: 1.5em;
     font-size: .75rem;
+    line-height: 1;
     cursor: pointer;
-    line-height: 1.5em;
 }
+
+/* DR-36: at the end of the selection, placed by comment_button.js. */
+.comment-here {
+    position: absolute;
+    z-index: 5;
+    padding: .35rem .75rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    border: none;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px var(--control-bg);
+    font: inherit;
+    font-size: .85rem;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+}
+.comment-here[hidden] { display: none; }
 
 /* ── Comment sidebar (desktop) — inline panel ── */
 .comment-sidebar {
@@ -682,9 +739,17 @@ body:not(:has(.file-nav .toc-section)) #nav-col-toggle {
     background: var(--surface);
     position: sticky;
     top: 0;
+    overflow-wrap: anywhere;
 }
 
 .sidebar-hint { color: var(--text-hint); font-size: .85rem; }
+
+/* DR-40: the form for a new comment, then every comment on screen by block. */
+.comment-sidebar h3 { font-size: .8rem; color: var(--text-meta); margin: 0 0 .35rem; }
+#new-comment:not(:empty) { margin-bottom: 1rem; }
+.comment-group { margin-bottom: 1rem; }
+#comment-list .comment-form { margin-bottom: .75rem; }
+#comment-list .comment-card { cursor: pointer; }
 
 /* ── Comment cards ── */
 .comment-card {
@@ -700,17 +765,41 @@ body:not(:has(.file-nav .toc-section)) #nav-col-toggle {
 .comment-meta { color: var(--text-meta); font-size: .75rem; margin-bottom: .25rem; }
 .comment-body { white-space: pre-wrap; }
 
-/* DR-7: the span a comment is anchored to.  The row is already tinted
-   --has-comment, so the mark needs a stronger amber plus an underline to read
-   as "this part" rather than "this block". */
+/* DR-7: what a comment is about.  It is all that marks one (DR-40). */
 mark.comment-quote {
     background: var(--mark-bg);
     color: inherit;
     border-bottom: 2px solid var(--warn-rule);
     padding: 0;
 }
+/* DR-34: where the text of a comment was, now that it is deleted.  Its color
+   and thickness are the underline's.  It is empty, so that it adds nothing to
+   a selection or to the text that quotes are matched against. */
+.comment-gap {
+    display: inline-block;
+    width: 0;
+    height: 1.1em;
+    border-left: 3px solid var(--warn-rule);
+    margin: 0 .15em;
+    vertical-align: text-bottom;
+}
+/* DR-40: a comment on a block with no text to highlight is about what it shows.
+   An image is in a paragraph as wide as the column. */
+.comment-outline > :not(p),
+.comment-outline img {
+    outline: 2px solid var(--warn-rule);
+    outline-offset: 3px;
+}
+/* The card and the text that a click on either one has put together. */
+.comment-card.comment-active { border-color: var(--warn-rule); box-shadow: 0 0 0 1px var(--warn-rule); }
+mark.comment-active { box-shadow: 0 0 0 2px var(--warn-rule); }
+.comment-outline.comment-active > :not(p),
+.comment-outline.comment-active img { outline-width: 4px; }
+
 .comment-quote-text,
 .comment-quote-preview {
+    max-height: 12em;
+    overflow-y: auto;
     border-left: 3px solid var(--warn-rule);
     color: var(--text-muted);
     font-style: italic;
@@ -741,21 +830,35 @@ mark.comment-quote {
    sidebar is narrow enough that 1rem is easy to miss. */
 .comment-card.reply { border-left: 3px solid var(--accent); margin-left: 1rem; }
 
-.detached-badge {
-    display: inline-block;
-    background: var(--warn-bg);
-    color: var(--warn-fg);
-    padding: .1rem .35rem;
-    border-radius: 3px;
-    font-size: .7rem;
-    font-weight: 600;
-}
-
-.comment-card.detached {
+/* ── Detached comments, above the document (DR-26) ── */
+.detached-section {
+    border: 1px solid var(--border);
     border-left: 3px solid var(--warn-edge);
+    border-radius: 6px;
+    background: var(--surface);
+    padding: .5rem .75rem;
+    margin-bottom: 1rem;
+}
+.detached-section summary { cursor: pointer; font-size: .85rem; font-weight: 600; }
+.detached-thread { margin-top: .75rem; }
+.detached-thread .comment-form { margin-bottom: .75rem; }
+.anchor-text {
+    max-height: 12em;
+    overflow-y: auto;
+    border-left: 3px solid var(--quote-rule);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: .85rem;
+    margin-bottom: .35rem;
+    padding-left: .5rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
 }
 
-.reply-badge {
+.deleted-after { color: var(--text-muted); font-size: .85rem; margin-bottom: .35rem; }
+
+.reply-badge,
+.edited-badge {
     display: inline-block;
     background: var(--selected-bg);
     color: var(--accent);
@@ -790,6 +893,12 @@ mark.comment-quote {
 }
 .comment-form button[type="submit"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .cancel-btn { background: var(--surface); color: var(--fg); }
+.unsent {
+    position: fixed; inset: auto 1rem 1rem auto; z-index: 1100; width: min(26rem, 100% - 2rem);
+    max-height: calc(100% - 2rem); overflow: auto; padding: .75rem; border-radius: 6px;
+    background: var(--surface); border: 2px solid var(--warn-rule);
+}
+.form-error { color: var(--warn-fg); font-size: .85rem; margin-top: .35rem; }
 
 /* ── Inline comments (mobile) ── */
 .inline-comments {
@@ -811,6 +920,11 @@ mark.comment-quote {
         position: static;
     }
 
+    /* A phone stacks the pane above the text, so it has no edge to hold. */
+    .nav-col-handle {
+        display: none;
+    }
+
     /* Phones start with Contents closed; the Contents button opens it. */
     .file-nav.open:has(.toc-section) {
         display: block;
@@ -823,6 +937,18 @@ mark.comment-quote {
 
     .comment-sidebar {
         display: none;
+    }
+
+    /* As for Contents: the Comments button opens the pane, above the text. */
+    .comment-sidebar.open {
+        display: block;
+        order: -1;
+        width: 100%;
+        min-width: 100%;
+        max-height: 50vh;
+        position: static;
+        border-left: none;
+        border-bottom: 1px solid var(--border);
     }
 
     .inline-comments {

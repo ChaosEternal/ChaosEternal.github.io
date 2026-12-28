@@ -215,7 +215,7 @@
      * opts.fetchText(url) -> Promise<string>
      * opts.createRuntime({renderer, viewSpecs}) -> Promise<runtime>
      *   runtime.renderBlocks(source)
-     *   runtime.presentationSpecs(blocks, commentsByBlock, source)
+     *   runtime.presentationSpecs(blocks, source)
      * opts.view    "slides" or "markdown", the view to open on
      */
     function boot(opts) {
@@ -237,11 +237,7 @@
             }).then(function (runtime) {
                 var markdown = sources[2];
                 var blocks = runtime.renderBlocks(markdown);
-                /* An empty comment map, not null: the same builder serves the
-                 * review app, where the map carries the comments a block has.
-                 * A published deck has none, and that is a fact about this
-                 * page rather than a missing argument. */
-                var specs = runtime.presentationSpecs(blocks, {}, markdown);
+                var specs = runtime.presentationSpecs(blocks, markdown);
                 if (!specs || !specs.available) {
                     /* Say which condition failed.  `available` needs BOTH a
                      * `marp: true` front-matter directive and at least one
@@ -264,6 +260,17 @@
         });
     }
 
+    /* Draws the diagrams once the deck is on screen, so a talk never waits for
+     * a second CDN fetch.  The library is large, so a talk with no diagram
+     * does not load it.  A library that will not load costs the diagrams and
+     * nothing else: their escaped source stays readable. */
+    function drawDiagrams(env, mount) {
+        if (!mount.querySelectorAll(".mermaid").length) return Promise.resolve();
+        return env.loadMermaid().then(function (render) {
+            return env.mermaidInit.renderMermaid(mount, render);
+        }).catch(function () { /* the source stays */ });
+    }
+
     /* The ids standalone.html gives its two elements.  They live here because
      * bootPage is what looks them up; test_server.py reads them back out of
      * this file and checks the page still defines them. */
@@ -281,8 +288,9 @@
      * prevent.  Substring assertions against the page's source pinned the
      * spelling of those lines without ever executing them.
      *
-     * What stays in the page is the one thing Node cannot run: the Pyodide CDN
-     * import, handed in as `createRuntime`, exactly as view.html keeps its own.
+     * What stays in the page is what Node cannot run: the Pyodide and mermaid
+     * CDN imports, handed in as `createRuntime` and `loadMermaid`, exactly as
+     * view.html keeps its own.
      *
      * env.doc            document
      * env.deckDom        window.docReviewDeck
@@ -290,6 +298,10 @@
      * env.fetch(url)     -> Promise<Response>
      * env.search         location.search
      * env.createRuntime  as boot()'s opts.createRuntime
+     * env.mermaidInit    window.docReviewMermaid
+     * env.loadMermaid()  -> Promise<render(id, source) -> Promise<{svg}>>
+     *
+     * Resolves to boot()'s answer, after the diagrams are drawn.
      */
     function bootPage(env) {
         var doc = env.doc;
@@ -339,6 +351,8 @@
             fetchText: fetchText,
             createRuntime: env.createRuntime,
             view: initialView(params.get("view")),
+        }).then(function (ok) {
+            return drawDiagrams(env, mount).then(function () { return ok; });
         });
     }
 

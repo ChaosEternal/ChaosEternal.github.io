@@ -184,7 +184,7 @@ good score cannot come from tuning to them.
 | minimax-m3 | 4 of 5 | 3 of 3 |
 
 A task passes only if all five runs of it are right. qwen3.5, gemma4 31b and nemotron-3-ultra all missed
-the same sealed task; gemma4 31b got four of its five runs right. That task uses ordinary functions, such
+the same sealed task. gemma4 31b got four of its five runs right. That task uses ordinary functions, such
 as `gcd`, that the safety check does not allow.
 
 These are June 2026 runs. The agent has changed a lot since.
@@ -692,14 +692,14 @@ descriptions caused the hedging.
 
 | Test | Model | Cost |
 |---|---|---|
-| 12 LongMemEval questions, both memories | DeepSeek | $2.51 |
-| First 20 stories, both memories | DeepSeek | $0.51 |
-| All 30 stories twice, both memories | DeepSeek | $2.79 |
+| 12 LongMemEval questions, both memories | DeepSeek v4 pro | $2.51 |
+| First 20 stories, both memories | DeepSeek v4 pro | $0.51 |
+| All 30 stories twice, both memories | DeepSeek v4 pro | $2.79 |
 | All 30 stories twice, both memories | Opus 5.6 | $10.36 |
-| Long history, both memories | DeepSeek | $2.14 |
-| Group descriptions, with and without | DeepSeek | $2.96 |
+| Long history, both memories | DeepSeek v4 pro | $2.14 |
+| Group descriptions, with and without | DeepSeek v4 pro | $2.96 |
 | Group descriptions, with and without | Opus 5.6 | $9.88 |
-| New design, `input` and `group` | DeepSeek | $4.06 |
+| New design, `input` and `group` | DeepSeek v4 pro | $4.06 |
 | New design, then `input` on the new graph | Haiku 5.5 | $0.97 and $0.39 |
 
 The total is about $37. The first five DeepSeek rows were billed, and the rest use list prices. Some

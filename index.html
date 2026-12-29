@@ -27,7 +27,192 @@
     <a href="https://twitter.com/chaoseternal">Twitter</a> | <a href="http://github.com/Chaoseternal">Github</a>
   </div>
 </div></div>
-<div id="content"><div class="post-date">08 Nov 2026</div><h1 class="post-title"><a href="https://www.chaoseternal.net/overlord-intro-zh.html">Overlord 简介：一个自己调度自己的 agent</a></h1>
+<div id="content"><div class="post-date">29 Dec 2026</div><h1 class="post-title"><a href="https://www.chaoseternal.net/rag-on-summaries-or-original-text.html">Should RAG search a model's summaries or the original text?</a></h1>
+<p>Retrieval-augmented generation (RAG) finds documents that fit a question and gives them to a language
+model, which writes the answer. The finding step usually works on the original text. Each passage is
+turned into a list of numbers, called a vector, and the search returns the passages whose vectors sit
+closest to the question's vector.</p>
+<p>My idea was to change what gets searched. Let the model read each document and write a summary in its own
+words. Then search the summaries instead of the original text. Does that find the right document more
+often?</p>
+<p>On my own documents, no. The original text put the right document in the top five for 79% of questions, and
+the summaries for 68%. Searching both together scored highest, at 84%. The rest of this post covers the
+published evidence, the test, and the next idea, which I have not built.</p>
+<h2>What the papers say</h2>
+<p>Papers that compared the two disagree, and the result depends on the documents:</p>
+<ul>
+<li><a href="https://arxiv.org/abs/2508.11386">Chan et al.</a>, from the Alan Turing Institute, searched NHS web pages. The
+right page came first for 51% of questions with summaries and 47% with the full pages. Their
+summaries were written to keep what the expected questions would need.</li>
+<li><a href="https://rstjournal.com/article/21.2026">Summary RAG</a>, from the company akirolabs, used one summary per
+document on three public benchmarks. The score is NDCG@100, which rewards putting relevant documents
+near the top. Summaries won on NFCorpus, 0.296 to 0.254, and on TREC-COVID, 0.403 to 0.359. They lost on
+SciFact, 0.624 to 0.677. The authors suggest that exact wording matters more in SciFact, which is full
+of precise factual claims.</li>
+<li><a href="https://arxiv.org/abs/2607.06641">Feldman et al.</a> tried eight embedding models, the models that turn text
+into vectors, on public health guidance. None did best on summaries alone. Four did best on the
+original text. The other four did best on a mix, where only the long passages were replaced by
+summaries.</li>
+<li><a href="https://arxiv.org/abs/2410.03754">RAIDD</a> searched the summaries and then answered from the original text.
+Accuracy was 0.50, against 0.48 for searching the original text. That is a gap of two questions out of
+100.</li>
+<li><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic's post on contextual retrieval</a> says they
+evaluated summary-based indexing and &quot;saw low performance&quot;. It gives no figures.</li>
+</ul>
+<h2>The test</h2>
+<p>The documents are 241 personal notes and daily logs, 387,087 words in total. Of these, 203 are daily logs.
+My own Claude Code agent built three indexes over them:</p>
+<ul>
+<li><strong>Original text.</strong> 1,619 passages of 300 words, each overlapping the next by 50 words. A document ranks
+by its best passage.</li>
+<li><strong>Summaries.</strong> One summary per document, 178 to 277 words long, written by Claude Opus 5.6. The writer
+never saw a question.</li>
+<li><strong>Both.</strong> The passages and the summaries in one pool. A document ranks by its best hit.</li>
+</ul>
+<p>All three use the same local embedding model, <code>nomic-embed-text</code>.</p>
+<p>A different model, Claude Haiku 5.5, wrote 120 questions from the original text. Each question has one
+known source document. Half are gist questions, which ask what a document says about a topic. The other
+half are detail questions, which ask for one fact from a random 150-word passage. A question was thrown out
+if it copied five or more words in a row from its source, or if the judge found that another document
+answered it too.</p>
+<p>The score is hit@5: the share of questions whose source document is in the top five results.</p>
+<h2>The result</h2>
+<p>The brackets hold the 95% interval, the range the score could plausibly fall in given only this many
+questions.</p>
+<table border="2" cellspacing="0" cellpadding="6" rules="groups" frame="hsides">
+<thead>
+<tr>
+<th>Questions</th>
+<th>Original text</th>
+<th>Summaries</th>
+<th>Both</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>All (120)</td>
+<td>79% (72 to 86)</td>
+<td>68% (60 to 77)</td>
+<td>84% (78 to 90)</td>
+</tr>
+<tr>
+<td>Gist (60)</td>
+<td>90% (82 to 97)</td>
+<td>68% (57 to 80)</td>
+<td>88% (80 to 95)</td>
+</tr>
+<tr>
+<td>Detail (60)</td>
+<td>68% (57 to 80)</td>
+<td>68% (57 to 80)</td>
+<td>80% (70 to 90)</td>
+</tr>
+<tr>
+<td>From daily logs (96)</td>
+<td>76% (67 to 84)</td>
+<td>61% (51 to 71)</td>
+<td>82% (74 to 90)</td>
+</tr>
+<tr>
+<td>From single-topic notes (24)</td>
+<td>92% (79 to 100)</td>
+<td>96% (88 to 100)</td>
+<td>92% (79 to 100)</td>
+</tr>
+</tbody>
+</table>
+<p>Not every gap in that table means something. Because every index answered the same questions, the gap
+between two indexes has its own interval. If the interval includes zero, the gap could be noise.</p>
+<p>These gaps are larger than the noise:</p>
+<ul>
+<li>Both beat the summaries alone by 16 points over all questions (8 to 25).</li>
+<li>The original text beat the summaries by 22 points on gist questions (8 to 35).</li>
+<li>The original text beat the summaries by 15 points on daily logs (2 to 27).</li>
+<li>Both beat the original text by 12 points on detail questions (5 to 20).</li>
+</ul>
+<p>These gaps are not clear of it:</p>
+<ul>
+<li>The original text beat the summaries by 11 points over all questions. The interval runs from 0 to 22, so
+this one sits right at the edge. A second score, which rewards a higher rank, puts the same lead just
+outside the noise.</li>
+<li>Both beat the original text by 5 points over all questions (-1 to 11).</li>
+<li>The summaries beat the original text by 4 points on single-topic notes (-8 to 17).</li>
+</ul>
+<p>The intervals are not corrected for making this many comparisons, so a gap that only just clears zero is
+weak evidence.</p>
+<h2>The prediction was wrong</h2>
+<p>Before the test, the agent predicted three things. Summaries would win on gist questions, the original text
+would win on detail questions, and both together would win overall.</p>
+<p>The first was wrong, and by a wide margin. The second did not show up, because the two tied at 68%. The
+third had the highest score, but its lead over the original text alone is inside the noise.</p>
+<p>The likely cause is the shape of the documents. A daily log covers many unrelated topics, and a gist
+question asks about one of them. One summary gets one vector, which has to stand for every topic of that
+day. The original text of a daily log is split into 6.6 passages on average, and each passage stays closer to
+one topic.</p>
+<p>The split by document type fits that explanation. The summaries lost on daily logs and drew level on
+single-topic notes. That split was added after the first scoring, and 24 questions are too few to settle it.
+I treat it as a lead, not a finding.</p>
+<p>The test has other limits:</p>
+<ul>
+<li>It tried one embedding model, one passage length and one summary length.</li>
+<li>Haiku judged which documents answer a question. Opus rechecked 24 of the final 120 questions and agreed on
+23.</li>
+<li>It scores finding the document. It does not score the answer written from it.</li>
+</ul>
+<h2>The next idea: describe parts of a graph</h2>
+<p>If one vector per document is too coarse, the text to embed should follow topics instead of documents. A
+knowledge graph is one way to get there. In a knowledge graph, the nodes are things such as people,
+projects and tools, and each link between two nodes is a fact.</p>
+<p>This is a proposal. None of it is built or measured. The design has five steps:</p>
+<ol>
+<li><strong>Extract facts.</strong> A model reads each document in 300-word passages and returns facts as subject,
+relation and object. Each fact keeps a pointer to the passage it came from.</li>
+<li><strong>Merge names.</strong> Different names for the same thing become one node. Two nodes are not linked just because
+they appear on the same day or in the same document, since such links would group the graph by date
+instead of by topic.</li>
+<li><strong>Split the graph.</strong> Louvain, a standard algorithm for finding groups in a graph, cuts it into sub-graphs of
+about 30 facts. Each fact belongs to one sub-graph. A document can feed several sub-graphs, which is what a
+daily log needs.</li>
+<li><strong>Describe each sub-graph.</strong> A model writes about 100 words on each one. Only that description is embedded.</li>
+<li><strong>Retrieve.</strong> The search takes the five descriptions nearest to the question and follows their facts back
+to the source documents. The score stays hit@5.</li>
+</ol>
+<p>The current questions each have their answer in one document. A graph should help most when the answer is
+spread over several, so the test would also need about 40 questions of that kind.</p>
+<p>The agent's predictions, written down before any test:</p>
+<ul>
+<li>The descriptions beat one summary per document, which scored 68%, because each topic gets its own vector.</li>
+<li>The descriptions alone do not beat the original text, which scored 79%. A project that runs over 50 days
+becomes sub-graphs that cannot say which day.</li>
+<li>The descriptions together with the original text land near the 84% that the summaries and the original text
+scored together.</li>
+</ul>
+<p>None of the agent's earlier predictions clearly held, so these deserve the same doubt.</p>
+<h2>What the graph papers say</h2>
+<p>The closest published work gives graphs mixed results:</p>
+<ul>
+<li><a href="https://arxiv.org/abs/2404.16130">GraphRAG</a>, by Edge et al. at Microsoft, builds the same kind of graph,
+splits it into groups called communities, and writes a summary of each one. It answers questions about a
+whole collection by reading all the summaries at one level. It does not search them.</li>
+<li><a href="https://aclanthology.org/2026.kallm-1.12/">Karkout et al.</a> is the closest to this design. They search
+community summaries together with the original text. On questions about regulations, scored from 1 to 5,
+plain text search got 2.40, GraphRAG 2.41, and the two together 2.59. They tested only on questions that
+plain search had already failed, which counts against it from the start.</li>
+<li><a href="https://arxiv.org/abs/2502.09891">ArchRAG</a>, by Wang et al., searches communities at several levels. On
+Multihop-RAG, whose questions need several documents, it reached 68.8% accuracy against 58.6% for plain
+search.</li>
+<li><a href="https://arxiv.org/abs/2502.11371">Han et al.</a> checked how often the retrieved text contained the answer. On
+single-fact questions plain search reached 86.7% and community summaries 83.3%. On multi-step questions
+they tied at 88.6%.</li>
+<li><a href="https://arxiv.org/abs/2506.05690">Xiang et al.</a> found that plain search matches or beats graphs on simple
+facts. Graphs did better on questions that connect several ideas.</li>
+<li><a href="https://arxiv.org/abs/2603.05207">Hossain and Sarıyüce</a> prove that a sparse graph has a huge number of
+nearly equal ways to split it. The sub-graphs can therefore change from run to run, so a fair test needs
+several runs.</li>
+</ul>
+<p>I found no paper that tests descriptions alone at finding the source document. The search was short, so one
+may exist.</p>
+<div class="post-date">08 Nov 2026</div><h1 class="post-title"><a href="https://www.chaoseternal.net/overlord-intro-zh.html">Overlord 简介：一个自己调度自己的 agent</a></h1>
 <p>2026 年 4 月 28 日，我在一个容器里启动了一个 agent。从那天起它一直在运行，没有人盯着。它叫 overlord。它读我的邮件和 Signal 消息，维护一个知识库，在任务看板上领活、写代码、自己合并 PR。到今天，它已经往自己的仓库里提交了 3,500 多次。</p>
 <p>这篇文章讲它是怎么搭起来的。整个系统只有三块：</p>
 <ol>

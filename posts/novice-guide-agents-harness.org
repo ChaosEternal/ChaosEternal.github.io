@@ -259,5 +259,3 @@ on every turn.
   score zero, and rerun them after every change.
 - *Ask of every new feature what it does to the window.* Does it admit, evict or recall, and what
   does it cost on every turn?
-</content>
-</invoke>
